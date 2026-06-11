@@ -2,535 +2,444 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Suivi Matériel Chantiers</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chantiers Mobile</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Chantiers" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
   <style>
-    :root {
-      --bg: #f5f7fb;
-      --card: #ffffff;
-      --text: #172033;
-      --muted: #667085;
-      --line: #d9e0ec;
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --green: #16a34a;
-      --orange: #f59e0b;
-      --red: #dc2626;
-      --blue: #0284c7;
-      --slate: #64748b;
-      --purple: #7c3aed;
-      --shadow: 0 14px 35px rgba(15, 23, 42, .10);
-      --radius: 18px;
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#182033;
+      --muted:#657084;
+      --line:#dce3ee;
+      --primary:#4f46e5;
+      --primary-dark:#3730a3;
+      --green:#16a34a;
+      --orange:#f59e0b;
+      --red:#dc2626;
+      --blue:#0284c7;
+      --gray:#64748b;
+      --radius:18px;
+      --shadow:0 10px 28px rgba(15,23,42,.11);
     }
 
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--text);
-      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ecfeff 100%);
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:linear-gradient(150deg,#eef2ff 0%,#f8fafc 52%,#ecfeff 100%);
+      color:var(--text);
+      padding-bottom:92px;
     }
 
-    button, input, select, textarea { font: inherit; }
-
-    button {
-      border: 0;
-      border-radius: 13px;
-      padding: 11px 14px;
-      cursor: pointer;
-      font-weight: 800;
-      transition: transform .12s ease, opacity .12s ease, box-shadow .12s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-height: 42px;
+    button,input,select,textarea{font:inherit}
+    button{
+      border:0;
+      border-radius:15px;
+      padding:13px 15px;
+      min-height:48px;
+      font-weight:850;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:.12s ease;
+    }
+    button:active{transform:scale(.98);opacity:.9}
+    input,select,textarea{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:15px;
+      padding:13px 13px;
+      background:#fff;
+      color:var(--text);
+      outline:none;
+      min-height:48px;
+    }
+    textarea{min-height:94px;resize:vertical;line-height:1.35}
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:900;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      margin:0 0 7px;
     }
 
-    button:hover { transform: translateY(-1px); }
-    button:active { transform: translateY(0); opacity: .88; }
-    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-
-    input, select, textarea {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      padding: 11px 12px;
-      background: white;
-      color: var(--text);
-      outline: none;
+    .app{
+      max-width:720px;
+      margin:0 auto;
+      padding:12px;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(79,70,229,.12);
+    .hero{
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.85);
+      border-radius:26px;
+      box-shadow:var(--shadow);
+      padding:17px;
+      margin:8px 0 12px;
+      position:sticky;
+      top:0;
+      z-index:4;
+      backdrop-filter:blur(14px);
     }
 
-    textarea { min-height: 90px; resize: vertical; }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      margin: 0 0 6px;
+    h1{
+      margin:0;
+      font-size:25px;
+      letter-spacing:-.04em;
+      line-height:1.05;
     }
 
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 18px;
+    .subtitle{
+      color:var(--muted);
+      margin:6px 0 0;
+      font-size:14px;
+      line-height:1.35;
     }
 
-    .hero {
-      background: rgba(255,255,255,.86);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255,255,255,.7);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      padding: 22px;
-      display: grid;
-      grid-template-columns: 1.4fr .9fr;
-      gap: 18px;
-      align-items: center;
-      margin-bottom: 16px;
+    .quick-stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+      margin:12px 0 0;
     }
 
-    h1 {
-      margin: 0 0 6px;
-      font-size: clamp(26px, 4vw, 42px);
-      letter-spacing: -0.04em;
+    .stat{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      padding:10px 8px;
+      text-align:center;
+    }
+    .stat strong{
+      display:block;
+      font-size:22px;
+      line-height:1;
+      letter-spacing:-.05em;
+    }
+    .stat span{
+      display:block;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:800;
+      margin-top:4px;
     }
 
-    .subtitle {
-      color: var(--muted);
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.45;
+    .toolbar{
+      background:rgba(255,255,255,.9);
+      border:1px solid rgba(226,232,240,.9);
+      border-radius:20px;
+      box-shadow:0 8px 22px rgba(15,23,42,.06);
+      padding:12px;
+      margin:12px 0;
+      display:grid;
+      gap:10px;
     }
 
-    .top-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+    .row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
     }
 
-    .btn-primary { background: var(--primary); color: white; box-shadow: 0 10px 22px rgba(79,70,229,.24); }
-    .btn-secondary { background: #eef2ff; color: var(--primary-dark); }
-    .btn-soft { background: #f1f5f9; color: #334155; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
-    .btn-green { background: #dcfce7; color: #166534; }
-    .btn-orange { background: #fef3c7; color: #92400e; }
-    .btn-blue { background: #e0f2fe; color: #075985; }
+    .btn-primary{background:var(--primary);color:white;box-shadow:0 10px 22px rgba(79,70,229,.24)}
+    .btn-secondary{background:#eef2ff;color:var(--primary-dark)}
+    .btn-soft{background:#f1f5f9;color:#334155}
+    .btn-danger{background:#fee2e2;color:#991b1b}
+    .btn-green{background:#dcfce7;color:#166534}
+    .btn-orange{background:#fef3c7;color:#92400e}
+    .btn-blue{background:#e0f2fe;color:#075985}
+    .btn-block{width:100%}
 
-    .panel {
-      background: rgba(255,255,255,.92);
-      border: 1px solid rgba(226,232,240,.95);
-      border-radius: var(--radius);
-      box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
-      padding: 16px;
-      margin-bottom: 16px;
+    .cards{
+      display:grid;
+      gap:11px;
     }
 
-    .hidden { display: none !important; }
-
-    .setup-grid, .auth-grid, .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 13px;
+    .empty{
+      background:#fff;
+      border:1px dashed #cbd5e1;
+      border-radius:20px;
+      padding:28px 18px;
+      text-align:center;
+      color:var(--muted);
+      line-height:1.45;
     }
 
-    .full { grid-column: 1 / -1; }
+    .card{
+      background:rgba(255,255,255,.96);
+      border:1px solid rgba(226,232,240,.92);
+      border-left:7px solid var(--gray);
+      border-radius:20px;
+      box-shadow:0 8px 22px rgba(15,23,42,.07);
+      padding:14px;
+      overflow:hidden;
+    }
+    .card.urgent{border-left-color:var(--red)}
+    .card.relance{border-left-color:var(--orange)}
+    .card.commande{border-left-color:var(--blue)}
+    .card.ok{border-left-color:var(--green)}
+    .card.archive{opacity:.72;border-left-color:#94a3b8}
 
-    .hint {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.38;
+    .card-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:8px;
+      margin-bottom:9px;
+    }
+    .num{
+      font-size:19px;
+      font-weight:950;
+      letter-spacing:-.03em;
+      line-height:1.15;
+      word-break:break-word;
+    }
+    .badge{
+      border-radius:999px;
+      padding:6px 9px;
+      font-size:12px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+    .badge.attente{background:#ffedd5;color:#9a3412}
+    .badge.relance{background:#fef3c7;color:#92400e}
+    .badge.urgent{background:#fee2e2;color:#991b1b}
+    .badge.commande{background:#e0f2fe;color:#075985}
+    .badge.recu{background:#dcfce7;color:#166534}
+    .badge.termine{background:#e2e8f0;color:#334155}
+    .badge.archive{background:#f1f5f9;color:#475569}
+
+    .material{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      padding:10px;
+      line-height:1.38;
+      white-space:pre-wrap;
+      margin-bottom:10px;
     }
 
-    .notice {
-      background: #fff7ed;
-      color: #9a3412;
-      border: 1px solid #fed7aa;
-      border-radius: 14px;
-      padding: 11px 12px;
-      font-size: 14px;
-      line-height: 1.4;
+    .meta{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin:8px 0;
+    }
+    .meta div{
+      background:#fff;
+      border:1px solid #eef2f7;
+      border-radius:14px;
+      padding:9px;
+      font-size:13px;
+      color:#334155;
+      min-height:58px;
+    }
+    .meta span{
+      display:block;
+      color:var(--muted);
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.03em;
+      margin-bottom:3px;
     }
 
-    .notice.ok {
-      background: #ecfdf5;
-      color: #166534;
-      border-color: #bbf7d0;
+    .notes{
+      color:#475569;
+      font-size:14px;
+      line-height:1.35;
+      white-space:pre-wrap;
+      margin-top:8px;
     }
 
-    .notice.err {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
+    .actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:11px;
+    }
+    .actions button{
+      min-height:43px;
+      padding:10px 11px;
+      font-size:13px;
+      border-radius:13px;
     }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
+    dialog{
+      border:0;
+      border-radius:25px 25px 0 0;
+      padding:0;
+      width:100%;
+      max-width:720px;
+      max-height:92vh;
+      margin:auto auto 0;
+      box-shadow:0 -20px 70px rgba(15,23,42,.28);
+    }
+    dialog::backdrop{
+      background:rgba(15,23,42,.48);
+      backdrop-filter:blur(3px);
+    }
+    .modal{
+      padding:17px;
+      background:#fff;
+      overflow:auto;
+      max-height:92vh;
+    }
+    .modal-head{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      margin-bottom:13px;
+    }
+    .modal h2{
+      margin:0;
+      font-size:22px;
+      letter-spacing:-.03em;
+    }
+    .hint{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .form-grid{
+      display:grid;
+      gap:11px;
+    }
+    .modal-actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:9px;
+      margin-top:13px;
+    }
+    .modal-actions .full{grid-column:1/-1}
+    .danger-zone{
+      border-top:1px solid #e2e8f0;
+      margin-top:15px;
+      padding-top:13px;
+      display:grid;
+      gap:9px;
     }
 
-    .stat {
-      background: rgba(255,255,255,.88);
-      border: 1px solid rgba(226,232,240,.95);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, .05);
+    .bottom-bar{
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:0;
+      z-index:8;
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.88);
+      border-top:1px solid rgba(226,232,240,.95);
+      backdrop-filter:blur(16px);
+      box-shadow:0 -12px 30px rgba(15,23,42,.08);
+    }
+    .bottom-inner{
+      max-width:720px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:1.2fr .8fr .8fr;
+      gap:8px;
     }
 
-    .stat .label { color: var(--muted); font-size: 13px; margin-bottom: 5px; }
-    .stat .value { font-size: 27px; font-weight: 950; letter-spacing: -0.04em; }
-
-    .toolbar {
-      background: rgba(255,255,255,.88);
-      border: 1px solid rgba(226,232,240,.95);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, .05);
-      display: grid;
-      grid-template-columns: 1.25fr .75fr .75fr .75fr auto;
-      gap: 10px;
-      align-items: end;
-      margin-bottom: 16px;
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:92px;
+      transform:translateX(-50%) translateY(15px);
+      background:#0f172a;
+      color:white;
+      border-radius:999px;
+      padding:12px 15px;
+      opacity:0;
+      pointer-events:none;
+      transition:.18s ease;
+      z-index:20;
+      box-shadow:0 12px 32px rgba(15,23,42,.22);
+      text-align:center;
+      max-width:calc(100vw - 24px);
+      font-size:14px;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
     }
 
-    .cards { display: grid; gap: 12px; }
-
-    .empty {
-      background: white;
-      border: 1px dashed #cbd5e1;
-      border-radius: var(--radius);
-      padding: 28px;
-      text-align: center;
-      color: var(--muted);
+    .file-input{display:none}
+    .small-text{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+      margin:10px 2px 0;
+      text-align:center;
     }
 
-    .chantier {
-      background: rgba(255,255,255,.96);
-      border: 1px solid rgba(226,232,240,.95);
-      border-left: 7px solid var(--slate);
-      border-radius: var(--radius);
-      box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
-      padding: 15px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 14px;
+    @media(min-width:680px){
+      .form-grid{grid-template-columns:1fr 1fr}
+      .full{grid-column:1/-1}
+      dialog{border-radius:25px; margin:auto;}
     }
 
-    .chantier.urgent { border-left-color: var(--red); }
-    .chantier.relance { border-left-color: var(--orange); }
-    .chantier.ok { border-left-color: var(--green); }
-    .chantier.commande { border-left-color: var(--blue); }
-    .chantier.archive { opacity: .72; border-left-color: #94a3b8; }
-
-    .chantier-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
-      margin-bottom: 7px;
-    }
-
-    .numero {
-      font-size: 19px;
-      font-weight: 950;
-      letter-spacing: -0.02em;
-    }
-
-    .badge {
-      border-radius: 999px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 900;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .badge.attente { background: #ffedd5; color: #9a3412; }
-    .badge.relance { background: #fef3c7; color: #92400e; }
-    .badge.urgent { background: #fee2e2; color: #991b1b; }
-    .badge.commande { background: #e0f2fe; color: #075985; }
-    .badge.recu { background: #dcfce7; color: #166534; }
-    .badge.termine { background: #e2e8f0; color: #334155; }
-    .badge.archive { background: #f1f5f9; color: #475569; }
-
-    .material {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px;
-      line-height: 1.42;
-      white-space: pre-wrap;
-    }
-
-    .meta {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(130px, 1fr));
-      gap: 8px 14px;
-      margin: 10px 0;
-      color: #334155;
-      font-size: 14px;
-    }
-
-    .meta div span {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: .03em;
-      margin-bottom: 2px;
-    }
-
-    .notes {
-      color: #475569;
-      margin-top: 8px;
-      font-size: 14px;
-      white-space: pre-wrap;
-    }
-
-    .card-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 145px;
-    }
-
-    .small {
-      padding: 9px 11px;
-      min-height: 36px;
-      font-size: 13px;
-      border-radius: 11px;
-    }
-
-    dialog {
-      border: 0;
-      border-radius: 24px;
-      padding: 0;
-      width: min(760px, calc(100vw - 24px));
-      box-shadow: 0 30px 90px rgba(15,23,42,.34);
-    }
-
-    dialog::backdrop {
-      background: rgba(15,23,42,.45);
-      backdrop-filter: blur(3px);
-    }
-
-    .modal { padding: 20px; background: white; }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .modal h2 { margin: 0; letter-spacing: -0.03em; }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-
-    .danger-zone {
-      border-top: 1px solid #e2e8f0;
-      margin-top: 18px;
-      padding-top: 14px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(20px);
-      background: #0f172a;
-      color: white;
-      border-radius: 999px;
-      padding: 12px 16px;
-      opacity: 0;
-      pointer-events: none;
-      transition: .2s ease;
-      z-index: 10;
-      box-shadow: 0 12px 32px rgba(15,23,42,.22);
-      text-align: center;
-      max-width: calc(100vw - 24px);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .footer-note {
-      color: var(--muted);
-      font-size: 13px;
-      text-align: center;
-      margin-top: 18px;
-    }
-
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; }
-      .top-actions { justify-content: flex-start; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .toolbar { grid-template-columns: 1fr 1fr; }
-      .toolbar .span-mobile { grid-column: 1 / -1; }
-      .chantier { grid-template-columns: 1fr; }
-      .card-actions { flex-direction: row; flex-wrap: wrap; min-width: unset; }
-      .meta { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
-      .setup-grid, .auth-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 560px) {
-      .wrap { padding: 10px; }
-      .hero { padding: 16px; border-radius: 22px; }
-      .stats { grid-template-columns: 1fr; }
-      .toolbar { grid-template-columns: 1fr; }
-      .form-grid { grid-template-columns: 1fr; }
-      .full { grid-column: auto; }
-      .meta { grid-template-columns: 1fr; }
-      .top-actions button, .card-actions button, .modal-actions button, .danger-zone button { width: 100%; }
-    }
-
-    @media print {
-      body { background: white; }
-      .top-actions, .toolbar, .card-actions, .footer-note, #setupPanel, #authPanel { display: none !important; }
-      .hero, .stat, .chantier { box-shadow: none; }
-      .stats { grid-template-columns: repeat(5, 1fr); }
-      .chantier { break-inside: avoid; }
+    @media(max-width:390px){
+      .quick-stats{grid-template-columns:repeat(2,1fr)}
+      .row,.actions,.modal-actions{grid-template-columns:1fr}
+      .bottom-inner{grid-template-columns:1fr 1fr}
+      .bottom-inner #bottomAdd{grid-column:1/-1}
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="app">
     <section class="hero">
+      <h1>Chantiers Mobile</h1>
+      <p class="subtitle">Suivi local des demandes de matériel. Fonctionne uniquement sur ce téléphone.</p>
+
+      <div class="quick-stats">
+        <div class="stat"><strong id="statActifs">0</strong><span>Actifs</span></div>
+        <div class="stat"><strong id="statAttente">0</strong><span>Attente</span></div>
+        <div class="stat"><strong id="statRelance">0</strong><span>Relance</span></div>
+        <div class="stat"><strong id="statArchive">0</strong><span>Archivés</span></div>
+      </div>
+    </section>
+
+    <section class="toolbar">
       <div>
-        <h1>Suivi Matériel Chantiers</h1>
-        <p class="subtitle">
-          Version synchronisée : ajoute un chantier sur téléphone, retrouve-le sur ordinateur.
-        </p>
+        <label for="search">Recherche rapide</label>
+        <input id="search" placeholder="Numéro, matériel, adresse..." inputmode="search" />
       </div>
-      <div class="top-actions">
-        <button class="btn-primary hidden" id="addBtn">+ Ajouter</button>
-        <button class="btn-secondary hidden" id="refreshBtn">Rafraîchir</button>
-        <button class="btn-soft hidden" id="exportCsvBtn">Export CSV</button>
-        <button class="btn-soft hidden" id="settingsBtn">Réglages</button>
-        <button class="btn-danger hidden" id="logoutBtn">Déconnexion</button>
-      </div>
-    </section>
-
-    <section class="panel" id="setupPanel">
-      <h2 style="margin-top:0;">1) Connexion à Supabase</h2>
-      <p class="hint">
-        Colle ici les deux informations de ton projet Supabase : <strong>Project URL</strong> et <strong>anon public key</strong>.
-        Elles seront gardées sur cet appareil.
-      </p>
-      <div class="setup-grid">
+      <div class="row">
         <div>
-          <label for="supabaseUrl">Project URL</label>
-          <input id="supabaseUrl" placeholder="https://xxxx.supabase.co" />
-        </div>
-        <div>
-          <label for="supabaseAnonKey">Anon public key</label>
-          <input id="supabaseAnonKey" placeholder="eyJhbGciOiJIUzI1NiIs..." />
-        </div>
-        <div class="full">
-          <button class="btn-primary" id="saveConfigBtn">Enregistrer la connexion</button>
-          <button class="btn-soft" id="clearConfigBtn" style="margin-left:8px;">Effacer</button>
-        </div>
-      </div>
-      <p class="notice">
-        Ces informations ne sont pas ton mot de passe. La sécurité des données est assurée par la connexion utilisateur + les règles RLS créées dans Supabase.
-      </p>
-    </section>
-
-    <section class="panel hidden" id="authPanel">
-      <h2 style="margin-top:0;">2) Connexion utilisateur</h2>
-      <p class="hint">
-        Crée un compte avec ton email, puis utilise le même compte sur ton ordinateur et ton téléphone.
-      </p>
-      <div class="auth-grid">
-        <div>
-          <label for="email">Email</label>
-          <input id="email" type="email" autocomplete="email" placeholder="ton.email@exemple.fr" />
-        </div>
-        <div>
-          <label for="password">Mot de passe</label>
-          <input id="password" type="password" autocomplete="current-password" placeholder="Minimum 6 caractères" />
-        </div>
-        <div class="full" style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-primary" id="loginBtn">Se connecter</button>
-          <button class="btn-secondary" id="signupBtn">Créer mon compte</button>
-        </div>
-      </div>
-      <p class="notice">
-        Si Supabase te demande de confirmer l’email, regarde ta boîte mail. Tu peux aussi désactiver la confirmation email dans Supabase pour ton usage personnel.
-      </p>
-    </section>
-
-    <section id="appPanel" class="hidden">
-      <section class="stats" aria-label="Statistiques">
-        <div class="stat"><div class="label">Total actif</div><div class="value" id="statTotal">0</div></div>
-        <div class="stat"><div class="label">En attente</div><div class="value" id="statAttente">0</div></div>
-        <div class="stat"><div class="label">À relancer</div><div class="value" id="statRelance">0</div></div>
-        <div class="stat"><div class="label">Matériel reçu</div><div class="value" id="statRecu">0</div></div>
-        <div class="stat"><div class="label">Archivés</div><div class="value" id="statArchive">0</div></div>
-      </section>
-
-      <section class="toolbar">
-        <div class="span-mobile">
-          <label for="search">Recherche</label>
-          <input id="search" placeholder="Numéro chantier, matériel, magasin, adresse..." />
-        </div>
-        <div>
-          <label for="filterStatus">Statut</label>
+          <label for="filterStatus">Afficher</label>
           <select id="filterStatus">
-            <option value="actifs">Tous les actifs</option>
+            <option value="actifs">Actifs</option>
+            <option value="a_relancer">À relancer</option>
             <option value="attente">En attente</option>
             <option value="commande">Commandé</option>
             <option value="relance">Relancé</option>
-            <option value="a_relancer">À relancer automatiquement</option>
             <option value="recu">Reçu</option>
             <option value="termine">Terminé</option>
             <option value="archive">Archivés</option>
-            <option value="tous">Tout afficher</option>
+            <option value="tous">Tout</option>
           </select>
         </div>
         <div>
-          <label for="sortBy">Tri</label>
-          <select id="sortBy">
-            <option value="urgence">Urgence / relance</option>
-            <option value="recent">Plus récent</option>
-            <option value="ancien">Plus ancien</option>
-            <option value="numero">Numéro</option>
-          </select>
-        </div>
-        <div>
-          <label for="defaultDelay">Relance après</label>
-          <select id="defaultDelay">
+          <label for="delay">Relance après</label>
+          <select id="delay">
             <option value="7">7 jours</option>
             <option value="10">10 jours</option>
             <option value="14">14 jours</option>
@@ -538,38 +447,44 @@
             <option value="30">30 jours</option>
           </select>
         </div>
-        <div class="span-mobile" style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn-soft" id="printBtn">Imprimer</button>
-          <button class="btn-danger" id="clearCompletedBtn">Archiver terminés</button>
-        </div>
-      </section>
-
-      <section id="cards" class="cards" aria-live="polite"></section>
-      <p class="footer-note" id="syncStatus">Synchronisation Supabase active.</p>
+      </div>
     </section>
+
+    <section id="cards" class="cards"></section>
+    <p class="small-text">
+      Données stockées sur ce téléphone uniquement. Utilise “Sauvegarde” de temps en temps.
+    </p>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button class="btn-primary" id="bottomAdd">+ Ajouter</button>
+      <button class="btn-secondary" id="backupBtn">Sauvegarde</button>
+      <button class="btn-soft" id="moreBtn">Options</button>
+    </div>
   </div>
 
   <dialog id="chantierDialog">
     <form method="dialog" class="modal" id="chantierForm">
       <div class="modal-head">
         <div>
-          <h2 id="modalTitle">Ajouter un chantier</h2>
-          <p class="hint">Renseigne seulement ce que tu sais. Le numéro de chantier et le matériel suffisent pour commencer.</p>
+          <h2 id="modalTitle">Ajouter</h2>
+          <p class="hint">Le numéro et le matériel suffisent.</p>
         </div>
-        <button type="button" class="btn-soft" id="closeModalBtn">Fermer</button>
+        <button type="button" class="btn-soft" id="closeModalBtn">✕</button>
       </div>
 
       <input type="hidden" id="editId" />
 
       <div class="form-grid">
         <div>
-          <label for="numero">Numéro chantier / numéro vert *</label>
+          <label for="numero">Numéro chantier *</label>
           <input id="numero" required placeholder="Ex : 2026-1458" />
         </div>
         <div>
           <label for="statut">Statut</label>
           <select id="statut">
-            <option value="attente">En attente matériel</option>
+            <option value="attente">En attente</option>
             <option value="commande">Commandé</option>
             <option value="relance">Relancé</option>
             <option value="recu">Matériel reçu</option>
@@ -578,535 +493,389 @@
           </select>
         </div>
         <div>
-          <label for="dateDemande">Date de demande</label>
+          <label for="dateDemande">Date demande</label>
           <input id="dateDemande" type="date" />
         </div>
         <div>
-          <label for="dateRelance">Date prévue de relance</label>
+          <label for="dateRelance">Date relance</label>
           <input id="dateRelance" type="date" />
         </div>
         <div>
           <label for="magasin">Magasin / service</label>
-          <input id="magasin" placeholder="Ex : magasin technique, voirie..." />
+          <input id="magasin" placeholder="Magasin technique..." />
         </div>
         <div>
-          <label for="adresse">Lieu / adresse</label>
-          <input id="adresse" placeholder="Ex : rue, quartier..." />
+          <label for="adresse">Adresse / lieu</label>
+          <input id="adresse" placeholder="Rue, quartier..." />
         </div>
         <div class="full">
           <label for="materiel">Matériel demandé *</label>
-          <textarea id="materiel" required placeholder="Ex : 2 panneaux, 3 potelets, peinture blanche..."></textarea>
+          <textarea id="materiel" required placeholder="Ex : panneaux, potelets, peinture..."></textarea>
         </div>
         <div class="full">
           <label for="notes">Notes</label>
-          <textarea id="notes" placeholder="Ex : mail envoyé à Marc, attente fournisseur, livraison prévue semaine 27..."></textarea>
+          <textarea id="notes" placeholder="Mail envoyé, fournisseur, délai annoncé..."></textarea>
         </div>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="btn-soft" id="emailBtn">Créer mail de relance</button>
-        <button type="button" class="btn-secondary" id="saveAndNewBtn">Enregistrer + nouveau</button>
-        <button type="submit" class="btn-primary">Enregistrer</button>
+        <button type="button" class="btn-soft" id="emailBtn">Mail relance</button>
+        <button type="button" class="btn-secondary" id="saveNewBtn">Enregistrer +</button>
+        <button type="submit" class="btn-primary full">Enregistrer</button>
       </div>
 
       <div class="danger-zone">
-        <span class="hint">Astuce : archive plutôt que supprimer pour garder une trace.</span>
         <button type="button" class="btn-danger" id="deleteBtn" style="display:none;">Supprimer définitivement</button>
       </div>
     </form>
   </dialog>
 
+  <dialog id="optionsDialog">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Options</h2>
+          <p class="hint">Sauvegarde, restauration et export.</p>
+        </div>
+        <button class="btn-soft" id="closeOptionsBtn">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <button class="btn-secondary full" id="exportJsonBtn">Télécharger une sauvegarde</button>
+        <button class="btn-soft full" id="importJsonBtn">Restaurer une sauvegarde</button>
+        <input class="file-input" id="importFile" type="file" accept="application/json,.json" />
+        <button class="btn-soft full" id="exportCsvBtn">Exporter Excel / CSV</button>
+        <button class="btn-orange full" id="archiveDoneBtn">Archiver les terminés</button>
+        <button class="btn-danger full" id="clearAllBtn">Tout effacer</button>
+      </div>
+
+      <p class="small-text">
+        La sauvegarde crée un fichier JSON. Garde-le dans Drive, Gmail ou Fichiers pour pouvoir restaurer si tu changes de téléphone.
+      </p>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast"></div>
 
   <script>
-    const CONFIG_KEY = "suivi_materiel_supabase_config_v1";
-    const SETTINGS_KEY = "suivi_materiel_settings_v1";
-    const TABLE = "chantiers_materiel";
+    const STORAGE_KEY = "chantiers_mobile_local_v2";
+    const SETTINGS_KEY = "chantiers_mobile_settings_v2";
 
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
+
+    let chantiers = [];
+    let settings = { delay: 14 };
+    let saveAndNew = false;
+
     const els = {
-      setupPanel: $("setupPanel"),
-      authPanel: $("authPanel"),
-      appPanel: $("appPanel"),
-      supabaseUrl: $("supabaseUrl"),
-      supabaseAnonKey: $("supabaseAnonKey"),
-      saveConfigBtn: $("saveConfigBtn"),
-      clearConfigBtn: $("clearConfigBtn"),
-      email: $("email"),
-      password: $("password"),
-      loginBtn: $("loginBtn"),
-      signupBtn: $("signupBtn"),
-      logoutBtn: $("logoutBtn"),
-      addBtn: $("addBtn"),
-      refreshBtn: $("refreshBtn"),
-      exportCsvBtn: $("exportCsvBtn"),
-      settingsBtn: $("settingsBtn"),
-      search: $("search"),
-      filterStatus: $("filterStatus"),
-      sortBy: $("sortBy"),
-      defaultDelay: $("defaultDelay"),
-      printBtn: $("printBtn"),
-      clearCompletedBtn: $("clearCompletedBtn"),
-      cards: $("cards"),
-      dialog: $("chantierDialog"),
-      form: $("chantierForm"),
-      modalTitle: $("modalTitle"),
-      closeModalBtn: $("closeModalBtn"),
-      editId: $("editId"),
-      numero: $("numero"),
-      statut: $("statut"),
-      dateDemande: $("dateDemande"),
-      dateRelance: $("dateRelance"),
-      magasin: $("magasin"),
-      adresse: $("adresse"),
-      materiel: $("materiel"),
-      notes: $("notes"),
-      deleteBtn: $("deleteBtn"),
-      emailBtn: $("emailBtn"),
-      saveAndNewBtn: $("saveAndNewBtn"),
-      toast: $("toast"),
-      statTotal: $("statTotal"),
-      statAttente: $("statAttente"),
-      statRelance: $("statRelance"),
-      statRecu: $("statRecu"),
-      statArchive: $("statArchive"),
-      syncStatus: $("syncStatus")
+      statActifs:$("statActifs"),
+      statAttente:$("statAttente"),
+      statRelance:$("statRelance"),
+      statArchive:$("statArchive"),
+      search:$("search"),
+      filterStatus:$("filterStatus"),
+      delay:$("delay"),
+      cards:$("cards"),
+      bottomAdd:$("bottomAdd"),
+      backupBtn:$("backupBtn"),
+      moreBtn:$("moreBtn"),
+      chantierDialog:$("chantierDialog"),
+      optionsDialog:$("optionsDialog"),
+      chantierForm:$("chantierForm"),
+      modalTitle:$("modalTitle"),
+      closeModalBtn:$("closeModalBtn"),
+      closeOptionsBtn:$("closeOptionsBtn"),
+      editId:$("editId"),
+      numero:$("numero"),
+      statut:$("statut"),
+      dateDemande:$("dateDemande"),
+      dateRelance:$("dateRelance"),
+      magasin:$("magasin"),
+      adresse:$("adresse"),
+      materiel:$("materiel"),
+      notes:$("notes"),
+      emailBtn:$("emailBtn"),
+      saveNewBtn:$("saveNewBtn"),
+      deleteBtn:$("deleteBtn"),
+      exportJsonBtn:$("exportJsonBtn"),
+      importJsonBtn:$("importJsonBtn"),
+      importFile:$("importFile"),
+      exportCsvBtn:$("exportCsvBtn"),
+      archiveDoneBtn:$("archiveDoneBtn"),
+      clearAllBtn:$("clearAllBtn"),
+      toast:$("toast")
     };
 
-    let sb = null;
-    let session = null;
-    let chantiers = [];
-    let settings = { defaultDelay: 14 };
-    let realtimeChannel = null;
-    let lastSaveAndNew = false;
+    function uid(){
+      return crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2);
+    }
 
-    function todayISO() {
+    function todayISO(){
       const d = new Date();
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
       return d.toISOString().slice(0,10);
     }
 
-    function addDaysISO(dateISO, days) {
-      const d = dateISO ? new Date(dateISO + "T00:00:00") : new Date();
-      d.setDate(d.getDate() + Number(days || settings.defaultDelay || 14));
+    function addDaysISO(dateISO, days){
+      const d = dateISO ? new Date(dateISO+"T00:00:00") : new Date();
+      d.setDate(d.getDate()+Number(days || settings.delay || 14));
       d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
       return d.toISOString().slice(0,10);
     }
 
-    function daysBetween(dateISO, endISO = todayISO()) {
-      if (!dateISO) return 0;
-      const a = new Date(dateISO + "T00:00:00");
-      const b = new Date(endISO + "T00:00:00");
-      return Math.floor((b - a) / 86400000);
+    function daysBetween(dateISO, endISO=todayISO()){
+      if(!dateISO) return 0;
+      const a = new Date(dateISO+"T00:00:00");
+      const b = new Date(endISO+"T00:00:00");
+      return Math.floor((b-a)/86400000);
     }
 
-    function formatDate(dateISO) {
-      if (!dateISO) return "—";
+    function formatDate(dateISO){
+      if(!dateISO) return "—";
       const [y,m,d] = dateISO.split("-");
       return `${d}/${m}/${y}`;
     }
 
-    function escapeHtml(str) {
+    function escapeHtml(str){
       return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
     }
 
-    function normalize(str) {
-      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    function normalize(str){
+      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     }
 
-    function toast(message) {
-      els.toast.textContent = message;
+    function toast(msg){
+      els.toast.textContent = msg;
       els.toast.classList.add("show");
-      setTimeout(() => els.toast.classList.remove("show"), 2300);
+      setTimeout(()=>els.toast.classList.remove("show"),2100);
     }
 
-    function loadSettings() {
-      try { settings = { ...settings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") }; } catch {}
-      els.defaultDelay.value = String(settings.defaultDelay || 14);
+    function load(){
+      try{ chantiers = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }catch{ chantiers=[]; }
+      try{ settings = {...settings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")}; }catch{}
+      els.delay.value = String(settings.delay || 14);
     }
 
-    function getConfig() {
-      try { return JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}"); } catch { return {}; }
-    }
-
-    function saveConfig(url, anonKey) {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify({ url, anonKey }));
-    }
-
-    function initSupabase() {
-      const cfg = getConfig();
-      if (!cfg.url || !cfg.anonKey) return false;
-      els.supabaseUrl.value = cfg.url;
-      els.supabaseAnonKey.value = cfg.anonKey;
-      sb = window.supabase.createClient(cfg.url, cfg.anonKey);
-      return true;
-    }
-
-    function showSetupOnly() {
-      els.setupPanel.classList.remove("hidden");
-      els.authPanel.classList.add("hidden");
-      els.appPanel.classList.add("hidden");
-      els.addBtn.classList.add("hidden");
-      els.refreshBtn.classList.add("hidden");
-      els.exportCsvBtn.classList.add("hidden");
-      els.settingsBtn.classList.add("hidden");
-      els.logoutBtn.classList.add("hidden");
-    }
-
-    function showAuth() {
-      els.setupPanel.classList.add("hidden");
-      els.authPanel.classList.remove("hidden");
-      els.appPanel.classList.add("hidden");
-      els.addBtn.classList.add("hidden");
-      els.refreshBtn.classList.add("hidden");
-      els.exportCsvBtn.classList.add("hidden");
-      els.settingsBtn.classList.remove("hidden");
-      els.logoutBtn.classList.add("hidden");
-    }
-
-    function showApp() {
-      els.setupPanel.classList.add("hidden");
-      els.authPanel.classList.add("hidden");
-      els.appPanel.classList.remove("hidden");
-      els.addBtn.classList.remove("hidden");
-      els.refreshBtn.classList.remove("hidden");
-      els.exportCsvBtn.classList.remove("hidden");
-      els.settingsBtn.classList.remove("hidden");
-      els.logoutBtn.classList.remove("hidden");
-    }
-
-    async function boot() {
-      loadSettings();
-      if (!initSupabase()) {
-        showSetupOnly();
-        return;
-      }
-
-      const { data, error } = await sb.auth.getSession();
-      if (error) {
-        toast("Erreur de connexion Supabase.");
-        showAuth();
-        return;
-      }
-      session = data.session;
-      if (!session) {
-        showAuth();
-        return;
-      }
-
-      showApp();
-      await loadChantiers();
-      subscribeRealtime();
-    }
-
-    async function login() {
-      const email = els.email.value.trim();
-      const password = els.password.value;
-      if (!email || !password) return toast("Email et mot de passe obligatoires.");
-      setAuthButtons(false);
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      setAuthButtons(true);
-      if (error) return toast("Connexion impossible : " + error.message);
-      toast("Connecté.");
-      await boot();
-    }
-
-    async function signup() {
-      const email = els.email.value.trim();
-      const password = els.password.value;
-      if (!email || !password) return toast("Email et mot de passe obligatoires.");
-      setAuthButtons(false);
-      const { error } = await sb.auth.signUp({ email, password });
-      setAuthButtons(true);
-      if (error) return toast("Création impossible : " + error.message);
-      toast("Compte créé. Connecte-toi ou confirme ton email si demandé.");
-      await boot();
-    }
-
-    function setAuthButtons(enabled) {
-      els.loginBtn.disabled = !enabled;
-      els.signupBtn.disabled = !enabled;
-    }
-
-    async function logout() {
-      if (realtimeChannel) {
-        await sb.removeChannel(realtimeChannel);
-        realtimeChannel = null;
-      }
-      await sb.auth.signOut();
-      chantiers = [];
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chantiers));
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
       render();
-      showAuth();
-      toast("Déconnecté.");
     }
 
-    async function loadChantiers() {
-      if (!sb) return;
-      els.syncStatus.textContent = "Chargement...";
-      const { data, error } = await sb
-        .from(TABLE)
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        els.syncStatus.textContent = "Erreur de synchronisation.";
-        toast("Erreur Supabase : " + error.message);
-        return;
-      }
-      chantiers = data || [];
-      render();
-      els.syncStatus.textContent = "Synchronisation Supabase active.";
+    function needsRelance(c){
+      if(["recu","termine","archive"].includes(c.statut)) return false;
+      if(!c.dateRelance) return false;
+      return daysBetween(c.dateRelance) >= 0;
     }
 
-    function subscribeRealtime() {
-      if (!sb || realtimeChannel) return;
-      realtimeChannel = sb
-        .channel("chantiers-sync")
-        .on("postgres_changes", { event: "*", schema: "public", table: TABLE }, async () => {
-          await loadChantiers();
-        })
-        .subscribe((status) => {
-          if (status === "SUBSCRIBED") els.syncStatus.textContent = "Synchronisation en temps réel active.";
-        });
+    function isUrgent(c){
+      return needsRelance(c) && daysBetween(c.dateRelance) >= 7;
     }
 
-    function needsRelance(c) {
-      if (["recu", "termine", "archive"].includes(c.statut)) return false;
-      if (!c.date_relance) return false;
-      return daysBetween(c.date_relance) >= 0;
-    }
-
-    function isUrgent(c) {
-      if (!needsRelance(c)) return false;
-      return daysBetween(c.date_relance) >= 7;
-    }
-
-    function statusLabel(c) {
-      if (isUrgent(c)) return { cls: "urgent", text: "🔴 Relance urgente" };
-      if (needsRelance(c)) return { cls: "relance", text: "🟠 À relancer" };
+    function statusLabel(c){
+      if(isUrgent(c)) return {cls:"urgent", text:"🔴 Urgent"};
+      if(needsRelance(c)) return {cls:"relance", text:"🟠 À relancer"};
       const map = {
-        attente: { cls: "attente", text: "🟠 En attente" },
-        commande: { cls: "commande", text: "🔵 Commandé" },
-        relance: { cls: "relance", text: "🟡 Relancé" },
-        recu: { cls: "recu", text: "🟢 Reçu" },
-        termine: { cls: "termine", text: "⚫ Terminé" },
-        archive: { cls: "archive", text: "📦 Archivé" }
+        attente:{cls:"attente", text:"🟠 Attente"},
+        commande:{cls:"commande", text:"🔵 Commandé"},
+        relance:{cls:"relance", text:"🟡 Relancé"},
+        recu:{cls:"recu", text:"🟢 Reçu"},
+        termine:{cls:"termine", text:"⚫ Terminé"},
+        archive:{cls:"archive", text:"📦 Archivé"}
       };
       return map[c.statut] || map.attente;
     }
 
-    function cardClass(c) {
-      if (c.statut === "archive") return "archive";
-      if (c.statut === "recu" || c.statut === "termine") return "ok";
-      if (c.statut === "commande") return "commande";
-      if (isUrgent(c)) return "urgent";
-      if (needsRelance(c) || c.statut === "relance") return "relance";
+    function cardClass(c){
+      if(c.statut==="archive") return "archive";
+      if(c.statut==="recu" || c.statut==="termine") return "ok";
+      if(c.statut==="commande") return "commande";
+      if(isUrgent(c)) return "urgent";
+      if(needsRelance(c) || c.statut==="relance") return "relance";
       return "";
     }
 
-    function getFiltered() {
+    function filtered(){
       const q = normalize(els.search.value);
-      const filter = els.filterStatus.value;
-
-      let result = chantiers.filter(c => {
-        const text = normalize([c.numero, c.materiel, c.magasin, c.adresse, c.notes, c.statut].join(" "));
-        const matchQ = !q || text.includes(q);
-        let matchFilter = true;
-        if (filter === "actifs") matchFilter = !["archive", "termine"].includes(c.statut);
-        else if (filter === "a_relancer") matchFilter = needsRelance(c);
-        else if (filter === "tous") matchFilter = true;
-        else matchFilter = c.statut === filter;
-        return matchQ && matchFilter;
+      const f = els.filterStatus.value;
+      let list = chantiers.filter(c=>{
+        const text = normalize([c.numero,c.materiel,c.magasin,c.adresse,c.notes,c.statut].join(" "));
+        if(q && !text.includes(q)) return false;
+        if(f==="actifs") return !["archive","termine"].includes(c.statut);
+        if(f==="a_relancer") return needsRelance(c);
+        if(f==="tous") return true;
+        return c.statut === f;
       });
 
-      const sort = els.sortBy.value;
-      result.sort((a,b) => {
-        if (sort === "recent") return (b.date_demande || "").localeCompare(a.date_demande || "");
-        if (sort === "ancien") return (a.date_demande || "").localeCompare(b.date_demande || "");
-        if (sort === "numero") return String(a.numero || "").localeCompare(String(b.numero || ""), "fr", { numeric: true });
-        const score = (c) => {
-          if (isUrgent(c)) return 0;
-          if (needsRelance(c)) return 1;
-          if (c.statut === "relance") return 2;
-          if (c.statut === "attente") return 3;
-          if (c.statut === "commande") return 4;
-          if (c.statut === "recu") return 5;
-          if (c.statut === "termine") return 6;
-          if (c.statut === "archive") return 7;
+      list.sort((a,b)=>{
+        const score = c => {
+          if(isUrgent(c)) return 0;
+          if(needsRelance(c)) return 1;
+          if(c.statut==="relance") return 2;
+          if(c.statut==="attente") return 3;
+          if(c.statut==="commande") return 4;
+          if(c.statut==="recu") return 5;
+          if(c.statut==="termine") return 6;
+          if(c.statut==="archive") return 7;
           return 8;
         };
-        const s = score(a) - score(b);
-        if (s !== 0) return s;
-        return (a.date_relance || "9999-99-99").localeCompare(b.date_relance || "9999-99-99");
+        const s = score(a)-score(b);
+        if(s) return s;
+        return (a.dateRelance || "9999-99-99").localeCompare(b.dateRelance || "9999-99-99");
       });
-      return result;
+
+      return list;
     }
 
-    function renderStats() {
-      const actifs = chantiers.filter(c => !["archive", "termine"].includes(c.statut));
-      els.statTotal.textContent = actifs.length;
-      els.statAttente.textContent = chantiers.filter(c => c.statut === "attente").length;
-      els.statRelance.textContent = chantiers.filter(c => needsRelance(c)).length;
-      els.statRecu.textContent = chantiers.filter(c => c.statut === "recu").length;
-      els.statArchive.textContent = chantiers.filter(c => c.statut === "archive").length;
+    function renderStats(){
+      els.statActifs.textContent = chantiers.filter(c=>!["archive","termine"].includes(c.statut)).length;
+      els.statAttente.textContent = chantiers.filter(c=>c.statut==="attente").length;
+      els.statRelance.textContent = chantiers.filter(c=>needsRelance(c)).length;
+      els.statArchive.textContent = chantiers.filter(c=>c.statut==="archive").length;
     }
 
-    function render() {
+    function render(){
       renderStats();
-      const list = getFiltered();
-      if (!list.length) {
-        els.cards.innerHTML = `<div class="empty">
-          Aucun chantier à afficher.<br>
-          Clique sur <strong>“+ Ajouter”</strong> pour commencer.
-        </div>`;
+      const list = filtered();
+      if(!list.length){
+        els.cards.innerHTML = `<div class="empty">Aucun chantier à afficher.<br><strong>Appuie sur “+ Ajouter”</strong>.</div>`;
         return;
       }
 
-      els.cards.innerHTML = list.map(c => {
+      els.cards.innerHTML = list.map(c=>{
         const label = statusLabel(c);
-        const retard = needsRelance(c) ? Math.max(0, daysBetween(c.date_relance)) : 0;
-        const depuis = c.date_demande ? daysBetween(c.date_demande) : 0;
-        const relanceTxt = c.date_relance ? formatDate(c.date_relance) + (needsRelance(c) ? ` · retard ${retard} j` : "") : "—";
+        const depuis = c.dateDemande ? daysBetween(c.dateDemande) : 0;
+        const retard = needsRelance(c) ? Math.max(0, daysBetween(c.dateRelance)) : 0;
+        const relance = c.dateRelance ? `${formatDate(c.dateRelance)}${needsRelance(c) ? " · retard "+retard+" j" : ""}` : "—";
         const notes = c.notes ? `<div class="notes"><strong>Notes :</strong> ${escapeHtml(c.notes)}</div>` : "";
-
-        return `<article class="chantier ${cardClass(c)}">
-          <div>
-            <div class="chantier-title">
-              <span class="numero">Chantier ${escapeHtml(c.numero)}</span>
-              <span class="badge ${label.cls}">${label.text}</span>
-            </div>
-            <div class="material">${escapeHtml(c.materiel)}</div>
-            <div class="meta">
-              <div><span>Demande</span>${formatDate(c.date_demande)} · ${depuis} j</div>
-              <div><span>Relance prévue</span>${relanceTxt}</div>
-              <div><span>Magasin</span>${escapeHtml(c.magasin || "—")}</div>
-              <div><span>Lieu</span>${escapeHtml(c.adresse || "—")}</div>
-            </div>
-            ${notes}
+        return `<article class="card ${cardClass(c)}">
+          <div class="card-head">
+            <div class="num">${escapeHtml(c.numero)}</div>
+            <div class="badge ${label.cls}">${label.text}</div>
           </div>
-          <div class="card-actions">
-            <button class="btn-soft small" onclick="openEdit('${c.id}')">Modifier</button>
-            ${c.statut !== "recu" ? `<button class="btn-green small" onclick="quickStatus('${c.id}', 'recu')">Reçu</button>` : ""}
-            ${c.statut !== "relance" ? `<button class="btn-orange small" onclick="markRelance('${c.id}')">Relancé</button>` : ""}
-            ${c.statut !== "archive" ? `<button class="btn-soft small" onclick="quickStatus('${c.id}', 'archive')">Archiver</button>` : `<button class="btn-soft small" onclick="quickStatus('${c.id}', 'attente')">Restaurer</button>`}
+          <div class="material">${escapeHtml(c.materiel)}</div>
+          <div class="meta">
+            <div><span>Demande</span>${formatDate(c.dateDemande)}<br>${depuis} j</div>
+            <div><span>Relance</span>${relance}</div>
+            <div><span>Magasin</span>${escapeHtml(c.magasin || "—")}</div>
+            <div><span>Lieu</span>${escapeHtml(c.adresse || "—")}</div>
+          </div>
+          ${notes}
+          <div class="actions">
+            <button class="btn-soft" onclick="openEdit('${c.id}')">Modifier</button>
+            ${c.statut !== "recu" ? `<button class="btn-green" onclick="quickStatus('${c.id}','recu')">Reçu</button>` : ""}
+            ${c.statut !== "relance" ? `<button class="btn-orange" onclick="markRelance('${c.id}')">Relancé</button>` : ""}
+            ${c.statut !== "archive" ? `<button class="btn-soft" onclick="quickStatus('${c.id}','archive')">Archiver</button>` : `<button class="btn-soft" onclick="quickStatus('${c.id}','attente')">Restaurer</button>`}
           </div>
         </article>`;
       }).join("");
     }
 
-    function openAdd() {
-      lastSaveAndNew = false;
-      els.form.reset();
+    function openAdd(){
+      saveAndNew = false;
+      els.chantierForm.reset();
       els.editId.value = "";
-      els.modalTitle.textContent = "Ajouter un chantier";
-      els.dateDemande.value = todayISO();
-      els.dateRelance.value = addDaysISO(todayISO(), settings.defaultDelay);
+      els.modalTitle.textContent = "Ajouter";
       els.statut.value = "attente";
+      els.dateDemande.value = todayISO();
+      els.dateRelance.value = addDaysISO(todayISO(), settings.delay);
       els.deleteBtn.style.display = "none";
-      els.dialog.showModal();
-      setTimeout(() => els.numero.focus(), 50);
+      els.chantierDialog.showModal();
+      setTimeout(()=>els.numero.focus(),80);
     }
 
-    window.openEdit = function(id) {
-      const c = chantiers.find(x => x.id === id);
-      if (!c) return;
-      lastSaveAndNew = false;
-      els.modalTitle.textContent = "Modifier le chantier";
+    window.openEdit = function(id){
+      const c = chantiers.find(x=>x.id===id);
+      if(!c) return;
+      saveAndNew = false;
+      els.modalTitle.textContent = "Modifier";
       els.editId.value = c.id;
       els.numero.value = c.numero || "";
       els.statut.value = c.statut || "attente";
-      els.dateDemande.value = c.date_demande || todayISO();
-      els.dateRelance.value = c.date_relance || "";
+      els.dateDemande.value = c.dateDemande || todayISO();
+      els.dateRelance.value = c.dateRelance || "";
       els.magasin.value = c.magasin || "";
       els.adresse.value = c.adresse || "";
       els.materiel.value = c.materiel || "";
       els.notes.value = c.notes || "";
-      els.deleteBtn.style.display = "inline-flex";
-      els.dialog.showModal();
+      els.deleteBtn.style.display = "block";
+      els.chantierDialog.showModal();
     };
 
-    function readForm() {
+    function readForm(){
       const dateDemande = els.dateDemande.value || todayISO();
       return {
+        id: els.editId.value || uid(),
         numero: els.numero.value.trim(),
         statut: els.statut.value,
-        date_demande: dateDemande,
-        date_relance: els.dateRelance.value || addDaysISO(dateDemande, settings.defaultDelay),
-        magasin: els.magasin.value.trim() || null,
-        adresse: els.adresse.value.trim() || null,
+        dateDemande,
+        dateRelance: els.dateRelance.value || addDaysISO(dateDemande, settings.delay),
+        magasin: els.magasin.value.trim(),
+        adresse: els.adresse.value.trim(),
         materiel: els.materiel.value.trim(),
-        notes: els.notes.value.trim() || null
+        notes: els.notes.value.trim(),
+        updatedAt: new Date().toISOString()
       };
     }
 
-    async function saveForm() {
+    function saveForm(){
       const data = readForm();
-      if (!data.numero || !data.materiel) {
-        toast("Numéro et matériel sont obligatoires.");
+      if(!data.numero || !data.materiel){
+        toast("Numéro et matériel obligatoires.");
         return false;
       }
-
-      const id = els.editId.value;
-      let result;
-      if (id) {
-        result = await sb.from(TABLE).update(data).eq("id", id).select().single();
-      } else {
-        result = await sb.from(TABLE).insert(data).select().single();
+      const idx = chantiers.findIndex(c=>c.id===data.id);
+      if(idx >= 0){
+        chantiers[idx] = {...chantiers[idx], ...data};
+        toast("Chantier modifié.");
+      }else{
+        chantiers.unshift({...data, createdAt:new Date().toISOString()});
+        toast("Chantier ajouté.");
       }
-
-      if (result.error) {
-        toast("Enregistrement impossible : " + result.error.message);
-        return false;
-      }
-
-      toast(id ? "Chantier modifié." : "Chantier ajouté.");
-      await loadChantiers();
+      save();
       return true;
     }
 
-    window.quickStatus = async function(id, statut) {
-      const patch = { statut };
-      if (statut === "recu") patch.date_recu = todayISO();
-      const { error } = await sb.from(TABLE).update(patch).eq("id", id);
-      if (error) return toast("Mise à jour impossible : " + error.message);
-      toast(statut === "archive" ? "Chantier archivé." : "Statut mis à jour.");
-      await loadChantiers();
+    window.quickStatus = function(id, statut){
+      const c = chantiers.find(x=>x.id===id);
+      if(!c) return;
+      c.statut = statut;
+      if(statut==="recu") c.dateRecu = todayISO();
+      c.updatedAt = new Date().toISOString();
+      save();
+      toast(statut==="archive" ? "Chantier archivé." : "Statut modifié.");
     };
 
-    window.markRelance = async function(id) {
-      const c = chantiers.find(x => x.id === id);
-      if (!c) return;
-      const newNote = (c.notes ? c.notes + "\n" : "") + `Relance effectuée le ${formatDate(todayISO())}.`;
-      const { error } = await sb.from(TABLE).update({
-        statut: "relance",
-        date_derniere_relance: todayISO(),
-        date_relance: addDaysISO(todayISO(), settings.defaultDelay),
-        notes: newNote
-      }).eq("id", id);
-      if (error) return toast("Relance impossible : " + error.message);
+    window.markRelance = function(id){
+      const c = chantiers.find(x=>x.id===id);
+      if(!c) return;
+      c.statut = "relance";
+      c.dateDerniereRelance = todayISO();
+      c.dateRelance = addDaysISO(todayISO(), settings.delay);
+      c.notes = (c.notes ? c.notes + "\n" : "") + `Relance effectuée le ${formatDate(todayISO())}.`;
+      c.updatedAt = new Date().toISOString();
+      save();
       toast("Relance enregistrée.");
-      await loadChantiers();
     };
 
-    async function deleteCurrent() {
+    function deleteCurrent(){
       const id = els.editId.value;
-      if (!id) return;
-      const c = chantiers.find(x => x.id === id);
-      if (!c) return;
-      if (!confirm(`Supprimer définitivement le chantier ${c.numero} ?`)) return;
-      const { error } = await sb.from(TABLE).delete().eq("id", id);
-      if (error) return toast("Suppression impossible : " + error.message);
-      els.dialog.close();
+      if(!id) return;
+      const c = chantiers.find(x=>x.id===id);
+      if(!c) return;
+      if(!confirm(`Supprimer définitivement ${c.numero} ?`)) return;
+      chantiers = chantiers.filter(x=>x.id!==id);
+      save();
+      els.chantierDialog.close();
       toast("Chantier supprimé.");
-      await loadChantiers();
     }
 
-    function createEmail() {
+    function createEmail(){
       const data = readForm();
       const subject = encodeURIComponent(`Relance matériel - chantier ${data.numero || ""}`);
       const body = encodeURIComponent(
@@ -1117,7 +886,7 @@ Je me permets de revenir vers vous concernant le matériel demandé pour le chan
 Matériel demandé :
 ${data.materiel || ""}
 
-Date de demande : ${formatDate(data.date_demande)}
+Date de demande : ${formatDate(data.dateDemande)}
 Lieu : ${data.adresse || ""}
 Notes : ${data.notes || ""}
 
@@ -1130,104 +899,145 @@ Cordialement,`
       window.location.href = `mailto:?subject=${subject}&body=${body}`;
     }
 
-    function exportCSV() {
-      const rows = getFiltered();
-      const headers = ["Numero", "Statut", "Date demande", "Date relance", "Magasin", "Lieu", "Materiel", "Notes"];
-      const csvRows = [
-        headers.join(";"),
-        ...rows.map(c => [
-          c.numero, c.statut, formatDate(c.date_demande), formatDate(c.date_relance), c.magasin, c.adresse, c.materiel, c.notes
-        ].map(v => `"${String(v ?? "").replaceAll('"','""')}"`).join(";"))
-      ];
-      const blob = new Blob(["\ufeff" + csvRows.join("\n")], { type: "text/csv;charset=utf-8" });
+    function downloadBlob(blob, filename){
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `suivi-materiel-${todayISO()}.csv`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => {
+      setTimeout(()=>{
         URL.revokeObjectURL(a.href);
         a.remove();
-      }, 500);
-      toast("Export CSV créé.");
+      },500);
     }
 
-    async function clearCompleted() {
-      const completed = chantiers.filter(c => c.statut === "termine");
-      if (!completed.length) return toast("Aucun chantier terminé à archiver.");
-      if (!confirm(`Archiver ${completed.length} chantier(s) terminé(s) ?`)) return;
-      const ids = completed.map(c => c.id);
-      const { error } = await sb.from(TABLE).update({ statut: "archive" }).in("id", ids);
-      if (error) return toast("Archivage impossible : " + error.message);
-      toast("Chantiers terminés archivés.");
-      await loadChantiers();
+    function exportJSON(){
+      const payload = {
+        app:"Chantiers Mobile",
+        version:2,
+        exportedAt:new Date().toISOString(),
+        settings,
+        chantiers
+      };
+      const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+      downloadBlob(blob, `sauvegarde-chantiers-mobile-${todayISO()}.json`);
+      toast("Sauvegarde créée.");
     }
 
-    els.saveConfigBtn.addEventListener("click", async () => {
-      const url = els.supabaseUrl.value.trim();
-      const anonKey = els.supabaseAnonKey.value.trim();
-      if (!url || !anonKey) return toast("Project URL et anon key obligatoires.");
-      saveConfig(url, anonKey);
-      toast("Connexion Supabase enregistrée.");
-      await boot();
-    });
+    function exportCSV(){
+      const rows = filtered();
+      const headers = ["Numero","Statut","Date demande","Date relance","Magasin","Lieu","Materiel","Notes"];
+      const csv = [
+        headers.join(";"),
+        ...rows.map(c=>[
+          c.numero,c.statut,formatDate(c.dateDemande),formatDate(c.dateRelance),c.magasin,c.adresse,c.materiel,c.notes
+        ].map(v=>`"${String(v ?? "").replaceAll('"','""')}"`).join(";"))
+      ].join("\n");
+      const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"});
+      downloadBlob(blob, `chantiers-mobile-${todayISO()}.csv`);
+      toast("CSV créé.");
+    }
 
-    els.clearConfigBtn.addEventListener("click", async () => {
-      if (!confirm("Effacer la connexion Supabase sur cet appareil ?")) return;
-      localStorage.removeItem(CONFIG_KEY);
-      if (sb) await sb.auth.signOut().catch(() => {});
-      sb = null;
-      showSetupOnly();
-      toast("Connexion effacée.");
-    });
+    async function importJSON(file){
+      try{
+        const text = await file.text();
+        const payload = JSON.parse(text);
+        const imported = Array.isArray(payload) ? payload : payload.chantiers;
+        if(!Array.isArray(imported)) throw new Error();
+        if(!confirm(`Restaurer ${imported.length} chantier(s) ? Cela les ajoutera à la liste actuelle.`)) return;
 
-    els.settingsBtn.addEventListener("click", () => {
-      const cfg = getConfig();
-      els.supabaseUrl.value = cfg.url || "";
-      els.supabaseAnonKey.value = cfg.anonKey || "";
-      els.setupPanel.classList.toggle("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+        const clean = imported.map(c=>({
+          id: uid(),
+          numero: c.numero || "",
+          statut: c.statut || "attente",
+          dateDemande: c.dateDemande || todayISO(),
+          dateRelance: c.dateRelance || "",
+          magasin: c.magasin || "",
+          adresse: c.adresse || "",
+          materiel: c.materiel || "",
+          notes: c.notes || "",
+          createdAt: c.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        })).filter(c=>c.numero || c.materiel);
 
-    els.loginBtn.addEventListener("click", login);
-    els.signupBtn.addEventListener("click", signup);
-    els.logoutBtn.addEventListener("click", logout);
-    els.addBtn.addEventListener("click", openAdd);
-    els.refreshBtn.addEventListener("click", loadChantiers);
+        chantiers = [...clean, ...chantiers];
+        save();
+        toast("Sauvegarde restaurée.");
+      }catch{
+        toast("Fichier non reconnu.");
+      }finally{
+        els.importFile.value = "";
+      }
+    }
+
+    function archiveDone(){
+      const count = chantiers.filter(c=>c.statut==="termine").length;
+      if(!count) return toast("Aucun chantier terminé.");
+      if(!confirm(`Archiver ${count} chantier(s) terminé(s) ?`)) return;
+      chantiers.forEach(c=>{ if(c.statut==="termine") c.statut="archive"; });
+      save();
+      toast("Terminés archivés.");
+    }
+
+    function clearAll(){
+      if(!chantiers.length) return toast("Aucune donnée à effacer.");
+      if(!confirm("Tout effacer sur ce téléphone ?")) return;
+      if(!confirm("Dernière confirmation : effacer tous les chantiers ?")) return;
+      chantiers = [];
+      save();
+      toast("Tout a été effacé.");
+    }
+
+    els.bottomAdd.addEventListener("click", openAdd);
+    els.closeModalBtn.addEventListener("click", ()=>els.chantierDialog.close());
+    els.moreBtn.addEventListener("click", ()=>els.optionsDialog.showModal());
+    els.closeOptionsBtn.addEventListener("click", ()=>els.optionsDialog.close());
+    els.backupBtn.addEventListener("click", exportJSON);
+    els.exportJsonBtn.addEventListener("click", exportJSON);
     els.exportCsvBtn.addEventListener("click", exportCSV);
-    els.closeModalBtn.addEventListener("click", () => els.dialog.close());
+    els.importJsonBtn.addEventListener("click", ()=>els.importFile.click());
+    els.importFile.addEventListener("change", e=>{
+      const f = e.target.files && e.target.files[0];
+      if(f) importJSON(f);
+    });
+    els.archiveDoneBtn.addEventListener("click", archiveDone);
+    els.clearAllBtn.addEventListener("click", clearAll);
     els.deleteBtn.addEventListener("click", deleteCurrent);
     els.emailBtn.addEventListener("click", createEmail);
-    els.printBtn.addEventListener("click", () => window.print());
-    els.clearCompletedBtn.addEventListener("click", clearCompleted);
 
-    els.form.addEventListener("submit", async (e) => {
+    els.chantierForm.addEventListener("submit", e=>{
       e.preventDefault();
-      if (await saveForm()) {
-        if (lastSaveAndNew) openAdd();
-        else els.dialog.close();
+      if(saveForm()){
+        if(saveAndNew) openAdd();
+        else els.chantierDialog.close();
       }
-      lastSaveAndNew = false;
+      saveAndNew = false;
     });
 
-    els.saveAndNewBtn.addEventListener("click", () => {
-      lastSaveAndNew = true;
-      els.form.requestSubmit();
+    els.saveNewBtn.addEventListener("click", ()=>{
+      saveAndNew = true;
+      els.chantierForm.requestSubmit();
     });
 
     els.search.addEventListener("input", render);
     els.filterStatus.addEventListener("change", render);
-    els.sortBy.addEventListener("change", render);
-    els.defaultDelay.addEventListener("change", () => {
-      settings.defaultDelay = Number(els.defaultDelay.value);
+    els.delay.addEventListener("change", ()=>{
+      settings.delay = Number(els.delay.value);
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      toast(`Relance par défaut : ${settings.defaultDelay} jours.`);
+      toast(`Relance après ${settings.delay} jours.`);
     });
 
-    window.addEventListener("online", () => { toast("Connexion retrouvée."); loadChantiers(); });
-    window.addEventListener("offline", () => toast("Tu es hors ligne. La synchronisation est suspendue."));
-
-    boot();
+    load();
+    render();
   </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+
 </body>
 </html>
